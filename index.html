@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Mưa dầm thấm lâu</title>
+<meta name="claude:search" content="Trang xem một bộ phim hoạt hình ngắn, khóa bằng mật khẩu. Người xem nhập mật khẩu 6 số để mở phim. Nền đêm mưa, có phong thư hồng.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Be+Vietnam+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;background:linear-gradient(#262a5e,#4b4a92 60%,#e58fb0);background-attachment:fixed;color:#fff;font:17px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center;gap:14px}
+svg{width:min(300px,72vw);height:auto}h1{font:700 40px/1.05 "Baloo 2","Be Vietnam Pro",sans-serif;margin:0}p{margin:0;max-width:32ch}
+form{display:flex;flex-direction:column;gap:12px;width:min(300px,100%)}
+input{font:600 28px/1 "Be Vietnam Pro",sans-serif;letter-spacing:.3em;text-align:center;height:60px;border:0;border-radius:18px;background:#fff;color:#2b2550;width:100%;padding-left:.3em}
+button{font:600 18px/1 "Be Vietnam Pro",sans-serif;height:56px;border:0;border-radius:18px;background:#ffd1e0;color:#5a1836;cursor:pointer}button:disabled{opacity:.7}
+input:focus-visible,button:focus-visible{outline:3px solid #ffe27a;outline-offset:3px}
+#bao{min-height:1.6em;font-weight:600}progress{width:100%;height:12px;accent-color:#ffd1e0}
+video{max-width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);border-radius:16px;background:#000}[hidden]{display:none!important}
+</style></head><body><main id="khoa">
+<svg viewBox="0 0 300 230" aria-hidden="true"><g stroke="#a9b8ff" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M30 20l-7 24M80 6l-7 24M140 18l-7 24M205 4l-7 24M262 22l-7 24M14 92l-7 24M284 88l-7 24M22 170l-7 24M290 160l-7 24"/></g>
+<ellipse cx="150" cy="215" rx="112" ry="10" fill="#1d1f4a" opacity=".45"/><rect x="42" y="66" width="216" height="142" rx="16" fill="#ff9cc0"/><path d="M42 192l84-66h48l84 66a16 16 0 0 1-16 16H58a16 16 0 0 1-16-16z" fill="#ffb6d0"/><path d="M46 74q104 92 208 0a16 16 0 0 0-12-8H58a16 16 0 0 0-12 8z" fill="#ffd1e0"/>
+<path d="M150 158c-34-22-32-52-13-52 8 0 13 8 13 12 0-4 5-12 13-12 19 0 21 30-13 52z" fill="#d8213f"/><circle cx="150" cy="126" r="5" fill="#fff"/><path d="M147.500 128h5l2 13h-9z" fill="#fff"/></svg>
+<h1>Mưa dầm thấm lâu</h1><p>Nhập mật khẩu để mở phim nha.</p>
+<form id="f"><input id="mk" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Mật khẩu 6 số" placeholder="••••••"><button id="mo">Mở phim</button></form>
+<progress id="tt" max="100" value="0" hidden></progress><div id="bao" role="status"></div></main>
+<main id="xem" hidden><video id="v" controls playsinline></video></main>
+<script>{
+const $=i=>document.getElementById(i),bao=s=>$('bao').textContent=s,hex=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16));
+const mo=async(k,iv,buf)=>crypto.subtle.decrypt({name:'AES-GCM',iv:hex(iv)},k,buf);
+const tai=async(u,n)=>{for(let i=0;;i++)try{const r=await fetch(u);if(!r.ok)throw 0;const b=await r.arrayBuffer();if(b.byteLength!==n)throw 0;return b}catch(e){if(i>2)throw new Error('mang');await new Promise(r=>setTimeout(r,1200))}};
+$('f').addEventListener('submit',async e=>{e.preventDefault();const p=$('mk').value.trim();if(!p)return bao('Bạn chưa nhập mật khẩu.');$('mo').disabled=true;bao('Đang mở khóa…');
+try{const T=await(await fetch('phim.json')).json(),goc=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']),k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:hex(T.muoi),iterations:T.vong},goc,{name:'AES-GCM',length:256},false,['decrypt']);
+try{await mo(k,T.thu.iv,hex(T.thu.du))}catch(x){bao('Mật khẩu chưa đúng, thử lại nha.');$('mk').select();return}
+$('tt').hidden=false;const ra=[],tong=T.doan.reduce((s,d)=>s+d.n,0);let c=0;
+for(const d of T.doan){ra.push(await mo(k,d.iv,await tai(d.f,d.n)));c+=d.n;const q=Math.round(c/tong*100);$('tt').value=q;bao('Đang tải phim… '+q+'%')}
+$('v').src=URL.createObjectURL(new Blob(ra,{type:'video/mp4'}));$('khoa').hidden=true;$('xem').hidden=false;$('v').play().catch(()=>{})
+}catch(x){$('tt').hidden=true;bao('Mạng đang yếu, bấm mở lại giúp mình nha.')}finally{$('mo').disabled=false}});
+}</script></body></html>
